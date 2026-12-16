@@ -54,3 +54,18 @@ Join our community of developers creating universal apps.
 
 - [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
 - [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+
+## Authentication
+
+Follows the official Expo Router pattern: [Authentication in Expo Router](https://docs.expo.dev/router/advanced/authentication/).
+
+| Piece | File | Docs |
+| --- | --- | --- |
+| Route guards (`Stack.Protected`) | `src/app/_layout.tsx` | [Protected routes](https://docs.expo.dev/router/advanced/protected/) |
+| Session context + role check | `src/providers/auth-provider.tsx` | [Authentication](https://docs.expo.dev/router/advanced/authentication/) |
+| Login / session API (mock fallback) | `src/features/auth/auth-api.ts` | [Env variables](https://docs.expo.dev/guides/environment-variables/) |
+| Axios instance + token interceptors | `src/lib/api.ts` | [Axios interceptors](https://axios-http.com/docs/interceptors) |
+| Token storage | `src/lib/storage.ts` | [SecureStore](https://docs.expo.dev/versions/v57.0.0/sdk/securestore/) |
+
+Without `EXPO_PUBLIC_API_URL`, mock users are used (password `demo123`): `student@example.com` (allowed) and `admin@example.com` (rejected — students only).
+With it set, the app calls `POST /auth/login` and `GET /auth/me` (Bearer token).
