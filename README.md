@@ -57,15 +57,20 @@ Join our community of developers creating universal apps.
 
 ## Authentication
 
-Follows the official Expo Router pattern: [Authentication in Expo Router](https://docs.expo.dev/router/advanced/authentication/).
+This is a mock authentication flow with two demo accounts. Sign in as a student with **student@example.com** and **demo123**. The admin demo account (**admin@example.com** / **demo123**) is rejected because only students may use the app.
 
-| Piece | File | Docs |
-| --- | --- | --- |
-| Route guards (`Stack.Protected`) | `src/app/_layout.tsx` | [Protected routes](https://docs.expo.dev/router/advanced/protected/) |
-| Session context + role check | `src/providers/auth-provider.tsx` | [Authentication](https://docs.expo.dev/router/advanced/authentication/) |
-| Login / session API (mock fallback) | `src/features/auth/auth-api.ts` | [Env variables](https://docs.expo.dev/guides/environment-variables/) |
-| Axios instance + token interceptors | `src/lib/api.ts` | [Axios interceptors](https://axios-http.com/docs/interceptors) |
-| Token storage | `src/lib/storage.ts` | [SecureStore](https://docs.expo.dev/versions/v57.0.0/sdk/securestore/) |
+For the step-by-step rebuild plan, see [the Expo SDK 57 auth implementation guide](docs/auth-implementation-guide.md).
 
-Without `EXPO_PUBLIC_API_URL`, mock users are used (password `demo123`): `student@example.com` (allowed) and `admin@example.com` (rejected — students only).
-With it set, the app calls `POST /auth/login` and `GET /auth/me` (Bearer token).
+### How it works
+
+1. `src/features/auth/auth-api.ts` checks credentials against mock users and returns a user plus a fake token.
+2. `src/providers/auth-provider.tsx` enforces the student-only rule, stores the token, and shares the signed-in user with the app.
+3. On startup, the provider reads the token, looks up its user in mock data, and restores valid student sessions.
+4. `src/app/_layout.tsx` uses Expo Router's `Stack.Protected` to show either the login or app routes.
+5. Sign out deletes the token and clears the user; the route guard returns to login.
+
+`src/lib/storage.ts` uses SecureStore on iOS and Android and localStorage on web. Mock data replaces the network calls, while keeping the login, role check, session restoration, and logout flow. If you add a real API call later, use Axios.
+
+### Practice implementing it in an interview
+
+Build it in this order: login screen → fake `login()` function → auth context with `user`, `signIn`, and `signOut` → restore a saved token on startup → protect routes. Explain that client-side route guards control navigation; a real backend must still validate the token and authorize protected data.

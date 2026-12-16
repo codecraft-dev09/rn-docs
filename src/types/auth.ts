@@ -13,7 +13,6 @@ export type AuthContextValue = {
   user: AuthUser | null;
   isAuthenticated: boolean;
   isLoading: boolean;
-
   signIn: (email: string, password: string) => Promise<void>;
   signOut: () => Promise<void>;
 };

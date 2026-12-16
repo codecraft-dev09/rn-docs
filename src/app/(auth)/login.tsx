@@ -54,6 +54,12 @@ export default function LoginScreen() {
           style={styles.form}
         >
           <ThemedText type="subtitle">Log in</ThemedText>
+          <ThemedText type="small">
+            Student: student@example.com / demo123
+          </ThemedText>
+          <ThemedText type="small">
+            Admin demo: admin@example.com / demo123 (access denied)
+          </ThemedText>
           <TextInput
             style={inputStyle}
             value={email}
@@ -82,7 +88,9 @@ export default function LoginScreen() {
             onPress={handleSubmit}
             disabled={isLoading}
           >
-            <ThemedText style={styles.buttonText}>Log in</ThemedText>
+            <ThemedText style={styles.buttonText}>
+              {isLoading ? "Logging in..." : "Log in"}
+            </ThemedText>
           </Pressable>
         </KeyboardAvoidingView>
       </SafeAreaView>
