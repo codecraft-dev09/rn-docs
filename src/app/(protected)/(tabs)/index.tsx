@@ -1,112 +1,67 @@
-import * as Device from "expo-device";
-import { Platform, Pressable, StyleSheet } from "react-native";
+import { router } from "expo-router";
+import { useCallback, useEffect, useState } from "react";
+import { FlatList, Pressable, StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
-import { AnimatedIcon } from "@/components/ui/animated-icon";
-import { HintRow } from "@/components/ui/hint-row";
 import { ThemedText } from "@/components/ui/themed-text";
-import { ThemedView } from "@/components/ui/themed-view";
-import { WebBadge } from "@/components/ui/web-badge";
-import { BottomTabInset, MaxContentWidth, Spacing } from "@/constants/theme";
 import { useAuth } from "@/providers/auth-provider";
-
-function getDevMenuHint() {
-  if (Platform.OS === "web") {
-    return <ThemedText type="small">use browser devtools</ThemedText>;
-  }
-  if (Device.isDevice) {
-    return (
-      <ThemedText type="small">
-        shake device or press <ThemedText type="code">m</ThemedText> in terminal
-      </ThemedText>
-    );
-  }
-  const shortcut = Platform.OS === "android" ? "cmd+m (or ctrl+m)" : "cmd+d";
-  return (
-    <ThemedText type="small">
-      press <ThemedText type="code">{shortcut}</ThemedText>
-    </ThemedText>
-  );
-}
+import { useCart } from "@/features/shop/cart-provider";
+import { getProducts } from "@/features/shop/shop-api";
+import { CartButton, ErrorState, Header, LoadingState, ProductCard, Screen, shopColors } from "@/features/shop/shop-ui";
+import { Product } from "@/features/shop/types";
 
 export default function HomeScreen() {
   const { user, signOut } = useAuth();
+  const { itemCount, addItem } = useCart();
+  const [products, setProducts] = useState<Product[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  const loadProducts = useCallback(async () => {
+    setLoading(true);
+    setError("");
+    try {
+      setProducts(await getProducts());
+    } catch {
+      setError("Check your connection and try again.");
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => { void loadProducts(); }, [loadProducts]);
+
   return (
-    <ThemedView style={styles.container}>
-      <SafeAreaView style={styles.safeArea}>
-        <ThemedView style={styles.heroSection}>
-          <AnimatedIcon />
-          <ThemedText type="title" style={styles.title}>
-            Welcome to&nbsp;Expo
-          </ThemedText>
-        </ThemedView>
-
-        {/* লগইন করা ইউজারের তথ্য + logout */}
-        <ThemedView type="backgroundElement" style={styles.stepContainer}>
-          <ThemedText type="smallBold">{user?.name}</ThemedText>
-          <ThemedText type="small">
-            {user?.email} · role: {user?.role}
-          </ThemedText>
-          <Pressable onPress={signOut}>
-            <ThemedText type="linkPrimary">Sign out</ThemedText>
-          </Pressable>
-        </ThemedView>
-
-        <ThemedText type="code" style={styles.code}>
-          get started
-        </ThemedText>
-
-        <ThemedView type="backgroundElement" style={styles.stepContainer}>
-          <HintRow
-            title="Try editing"
-            hint={<ThemedText type="code">src/app/index.tsx</ThemedText>}
+    <Screen>
+      <SafeAreaView edges={["top"]} style={styles.safeArea}>
+        <Header title="Shop" action={<CartButton itemCount={itemCount} />} />
+        <View style={styles.welcomeRow}>
+          <ThemedText type="small" themeColor="textSecondary">Welcome, {user?.name ?? "shopper"}</ThemedText>
+          <Pressable onPress={signOut}><ThemedText type="small" style={{ color: shopColors.accent }}>Sign out</ThemedText></Pressable>
+        </View>
+        {loading ? <LoadingState /> : error ? <ErrorState message={error} onRetry={() => void loadProducts()} /> : (
+          <FlatList
+            data={products}
+            numColumns={2}
+            keyExtractor={(item) => String(item.id)}
+            renderItem={({ item }) => (
+              <ProductCard
+                product={item}
+                onPress={() => router.push(`/(protected)/product/${item.id}`)}
+                onAddToCart={() => addItem(item)}
+              />
+            )}
+            contentContainerStyle={styles.list}
+            showsVerticalScrollIndicator={false}
           />
-          <HintRow title="Dev tools" hint={getDevMenuHint()} />
-          <HintRow
-            title="Fresh start"
-            hint={<ThemedText type="code">npm run reset-project</ThemedText>}
-          />
-        </ThemedView>
-
-        {Platform.OS === "web" && <WebBadge />}
+        )}
       </SafeAreaView>
-    </ThemedView>
+    </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    justifyContent: "center",
-    flexDirection: "row",
-  },
-  safeArea: {
-    flex: 1,
-    paddingHorizontal: Spacing.four,
-    alignItems: "center",
-    gap: Spacing.three,
-    paddingBottom: BottomTabInset + Spacing.three,
-    maxWidth: MaxContentWidth,
-  },
-  heroSection: {
-    alignItems: "center",
-    justifyContent: "center",
-    flex: 1,
-    paddingHorizontal: Spacing.four,
-    gap: Spacing.four,
-  },
-  title: {
-    textAlign: "center",
-  },
-  code: {
-    textTransform: "uppercase",
-  },
-  stepContainer: {
-    gap: Spacing.three,
-    alignSelf: "stretch",
-    paddingHorizontal: Spacing.three,
-    paddingVertical: Spacing.four,
-    borderRadius: Spacing.four,
-    overflow: "hidden",
-  },
+  safeArea: { flex: 1 },
+  welcomeRow: { flexDirection: "row", justifyContent: "space-between", marginBottom: 10 },
+  list: { paddingBottom: 24 },
 });
