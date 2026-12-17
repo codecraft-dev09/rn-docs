@@ -4,7 +4,7 @@ import { StyleSheet, View } from "react-native";
 import { ThemedText } from "@/components/ui/themed-text";
 import { ThemedView } from "@/components/ui/themed-view";
 
-import { Spacing } from "@/constants/theme";
+import { Spacing } from "@/themes/theme";
 
 type HintRowProps = {
   title?: string;

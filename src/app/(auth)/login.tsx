@@ -1,8 +1,8 @@
 import { ThemedText } from "@/components/ui/themed-text";
 import { ThemedView } from "@/components/ui/themed-view";
-import { Spacing } from "@/constants/theme";
 import { useTheme } from "@/hooks/use-theme";
 import { useAuth } from "@/providers/auth-provider";
+import { Spacing } from "@/themes/theme";
 import { useState } from "react";
 import {
   KeyboardAvoidingView,

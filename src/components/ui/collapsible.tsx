@@ -5,8 +5,8 @@ import Animated, { FadeIn } from "react-native-reanimated";
 
 import { ThemedText } from "@/components/ui/themed-text";
 import { ThemedView } from "@/components/ui/themed-view";
-import { Spacing } from "@/constants/theme";
 import { useTheme } from "@/hooks/use-theme";
+import { Spacing } from "@/themes/theme";
 
 export function Collapsible({
   children,

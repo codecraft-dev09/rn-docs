@@ -13,7 +13,7 @@ import { ThemedText } from "@/components/ui/themed-text";
 import { ThemedView } from "@/components/ui/themed-view";
 import { ExternalLink } from "../ui/external-link";
 
-import { Colors, MaxContentWidth, Spacing } from "@/constants/theme";
+import { Colors, MaxContentWidth, Spacing } from "@/themes/theme";
 
 export default function AppTabs() {
   return (

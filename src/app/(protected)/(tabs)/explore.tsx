@@ -1,4 +1,5 @@
 import { Image } from "expo-image";
+import { Link } from "expo-router";
 import { SymbolView } from "expo-symbols";
 import { Platform, Pressable, ScrollView, StyleSheet } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -8,14 +9,14 @@ import { ExternalLink } from "@/components/ui/external-link";
 import { ThemedText } from "@/components/ui/themed-text";
 import { ThemedView } from "@/components/ui/themed-view";
 import { WebBadge } from "@/components/ui/web-badge";
-import { BottomTabInset, MaxContentWidth, Spacing } from "@/constants/theme";
 import { useTheme } from "@/hooks/use-theme";
+import { MaxContentWidth, Spacing } from "@/themes/theme";
 
-export default function TabTwoScreen() {
+export default function ExploreScreen() {
   const safeAreaInsets = useSafeAreaInsets();
   const insets = {
     ...safeAreaInsets,
-    bottom: safeAreaInsets.bottom + BottomTabInset + Spacing.three,
+    bottom: safeAreaInsets.bottom + Spacing.three,
   };
   const theme = useTheme();
 
@@ -37,10 +38,16 @@ export default function TabTwoScreen() {
       style={[styles.scrollView, { backgroundColor: theme.background }]}
       contentInset={insets}
       contentContainerStyle={[styles.contentContainer, contentPlatformStyle]}
+      showsVerticalScrollIndicator={false}
     >
       <ThemedView style={styles.container}>
         <ThemedView style={styles.titleContainer}>
           <ThemedText type="subtitle">Explore</ThemedText>
+          <Link href="/(protected)/(tabs)" asChild>
+            <Pressable style={styles.exploreLink}>
+              <ThemedText type="linkPrimary">Continue to shop</ThemedText>
+            </Pressable>
+          </Link>
           <ThemedText style={styles.centerText} themeColor="textSecondary">
             This starter app includes example{"\n"}code to help you get started.
           </ThemedText>
@@ -66,14 +73,13 @@ export default function TabTwoScreen() {
         <ThemedView style={styles.sectionsWrapper}>
           <Collapsible title="File-based routing">
             <ThemedText type="small">
-              This app has two screens:{" "}
-              <ThemedText type="code">src/app/index.tsx</ThemedText> and{" "}
-              <ThemedText type="code">src/app/explore.tsx</ThemedText>
+              Home and Explore are separate tabs inside the authenticated
+              <ThemedText type="code">src/app/(protected)/(tabs)</ThemedText>
+              route group.
             </ThemedText>
             <ThemedText type="small">
-              The layout file in{" "}
-              <ThemedText type="code">src/app/_layout.tsx</ThemedText> sets up
-              the tab navigator.
+              <ThemedText type="code">src/app/_layout.tsx</ThemedText> allows
+              the protected route group only after sign-in.
             </ThemedText>
             <ExternalLink href="https://docs.expo.dev/router/introduction">
               <ThemedText type="linkPrimary">Learn more</ThemedText>
@@ -167,6 +173,10 @@ const styles = StyleSheet.create({
   },
   pressed: {
     opacity: 0.7,
+  },
+  exploreLink: {
+    paddingHorizontal: Spacing.three,
+    paddingVertical: Spacing.one,
   },
   linkButton: {
     flexDirection: "row",
