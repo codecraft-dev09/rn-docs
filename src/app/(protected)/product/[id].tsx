@@ -1,39 +1,30 @@
 import { Image } from "expo-image";
 import { router, useLocalSearchParams } from "expo-router";
-import { useCallback, useEffect, useState } from "react";
 import { Pressable, ScrollView, StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import useSWR from "swr";
 
 import { ThemedText } from "@/components/ui/themed-text";
 import { useCart } from "@/features/shop/cart-provider";
 import { getProduct } from "@/features/shop/shop-api";
 import { CartButton, ErrorState, LoadingState, Screen, shopColors } from "@/features/shop/shop-ui";
-import { Product } from "@/features/shop/types";
 
 export default function ProductDetailsScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { addItem, itemCount } = useCart();
-  const [product, setProduct] = useState<Product | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
-
-  const loadProduct = useCallback(async () => {
-    if (!id) return;
-    setLoading(true);
-    setError("");
-    try { setProduct(await getProduct(Number(id))); }
-    catch { setError("We couldn’t retrieve this item. Please try again."); }
-    finally { setLoading(false); }
-  }, [id]);
-
-  useEffect(() => { void loadProduct(); }, [loadProduct]);
+  const {
+    data: product,
+    error,
+    isLoading,
+    mutate,
+  } = useSWR(id ? ["product", id] : null, () => getProduct(Number(id)));
 
   return <Screen><SafeAreaView edges={["top"]} style={styles.safeArea}>
     <View style={styles.topRow}>
       <Pressable onPress={() => router.back()}><ThemedText type="small" style={{ color: shopColors.accent }}>‹  Back</ThemedText></Pressable>
       <CartButton itemCount={itemCount} />
     </View>
-    {loading ? <LoadingState /> : error ? <ErrorState message={error} onRetry={() => void loadProduct()} /> : product && (
+    {isLoading ? <LoadingState /> : error ? <ErrorState message="We couldn’t retrieve this item. Please try again." onRetry={() => void mutate()} /> : product && (
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <Image source={{ uri: product.image }} contentFit="contain" style={styles.image} />
         <ThemedText type="small" themeColor="textSecondary" style={styles.category}>{product.category}</ThemedText>
